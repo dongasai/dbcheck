@@ -106,6 +106,15 @@ flowchart TD
 - **预览必须与真实修复同口径**：`preview()` 在 pretend 之前经 `PreviewContext::remember()` 预热 fix() 依赖的读（列/索引/判重行/insert_merge 引用行/updated_at 列存在性）——pretend 下 SELECT 恒返回空，不预热会把「改列」预览成「加列」、漏掉索引 drop、item.* 预览误抛「行不存在」、已存在行误出 INSERT；pretend 内抛错时 finally 经 `DatabaseCompat::stopPretending()` 复位（Laravel 8 的 pretend 异常不复位，否则后续写静默跳过）。
 - 数据操作经 Schema/DB facade；`preview()` 只返回将要执行的写语句 `{query, bindings}`（绑定值未内联），命令侧 `formatSql()` 内联绑定并排版展示（只替换字符串字面量外的 `?`、不压缩字面量内空白）。
 
+## 发布流程（完整口径，别止步于 push）
+
+发版是「提交 → tag → push → GitHub Release → 确认 Packagist 收录」全链路；有代码/文档变更的发版提交标题带 `发布 X.Y.Z`（版本在上一 tag 上递增；composer.json 不写 version，以 tag 为准）：
+
+1. 提交并打附注 tag：`git tag -a X.Y.Z -m "X.Y.Z：..."`（说明沿用既有风格）
+2. push：`git push github main --follow-tags`；同步 Gitee `origin`（本机 `~/.ssh/id_ed25519` 可能未登记 Gitee，被拒时需用户把公钥加回 Gitee；系统 ssh 配置报属主错误时用 `GIT_SSH_COMMAND='ssh -F /dev/null'` 绕过）
+3. **GitHub Release 必须手动补建**：push tag 不会自动生成 Release，用 `gh release create X.Y.Z -R dongasai/dbcheck --title "..." --notes-file <文件>`，正文对齐上一个 Release（改动 / 兼容性 / 安装升级）
+4. **确认 Packagist 已收录**：`curl -s https://repo.packagist.org/p2/dongasai/dbcheck.json` 看最新 `version` 与 `source.reference` 是否指向本次提交，才算发布完成
+
 ## 宿主项目接入（lamei_shop）
 
 1. `php artisan dbcheck:init` 发布 config/dbcheck.php → **显式定义** `scan` 扫描根（框架无隐式默认；扫描根支持 `*` 匹配模式，本项目一条惯例匹配 `Modules/<星>/DbChecks` 覆盖 ABase/DcatAdmin/全部业务模块，新模块建 DbChecks/ 目录即自动纳入）；驱动适配不做配置硬编码，由 DbDriver 检查判断，例外用 `--adapter=` 运行期覆盖
