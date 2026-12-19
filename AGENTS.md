@@ -108,7 +108,7 @@ flowchart TD
 
 ## 发布流程（完整口径，别止步于 push）
 
-发版是「提交 → tag → push → GitHub Release → 确认 Packagist 收录」全链路；有代码/文档变更的发版提交标题带 `发布 X.Y.Z`（版本在上一 tag 上递增；composer.json 不写 version，以 tag 为准）：
+发版是「提交 → tag → push → GitHub Release → 确认 Packagist 收录」全链路；版本号遵循**语义化版本（SemVer `MAJOR.MINOR.PATCH`）**：不兼容的破坏性变更升 MAJOR、新增向后兼容功能升 MINOR、向后兼容的修复/文档等补丁改动升 PATCH（composer.json 不写 version，以 tag 为准）；发版提交标题带 `发布 X.Y.Z`：
 
 1. 提交并打附注 tag：`git tag -a X.Y.Z -m "X.Y.Z：..."`（说明沿用既有风格）
 2. push：`git push github main --follow-tags`；同步 Gitee `origin`（本机 `~/.ssh/id_ed25519` 可能未登记 Gitee，被拒时需用户把公钥加回 Gitee；系统 ssh 配置报属主错误时用 `GIT_SSH_COMMAND='ssh -F /dev/null'` 绕过）
